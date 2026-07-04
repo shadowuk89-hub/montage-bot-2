@@ -1,34 +1,40 @@
+import logging
+
 from aiogram import Router, F
+from aiogram.filters import CommandStart
 from aiogram.types import CallbackQuery, Message, InlineKeyboardMarkup, InlineKeyboardButton
 
 router = Router()
+logger = logging.getLogger(__name__)
 
-
-# =========================
-# 🔘 ГЛАВНОЕ МЕНЮ
-# =========================
 
 def main_menu():
     return InlineKeyboardMarkup(inline_keyboard=[
         [InlineKeyboardButton(text="👨‍💻 Про мене", callback_data="about")],
         [InlineKeyboardButton(text="🎬 Приклад робіт", callback_data="portfolio")],
         [InlineKeyboardButton(text="💰 Ціни", callback_data="prices")],
-        [InlineKeyboardButton(text="📩 Як замовити монтаж", callback_data="order")]
+        [InlineKeyboardButton(text="📩 Як замовити монтаж", callback_data="order")],
     ])
 
 
-# =========================
-# 🚀 START
-# =========================
-
-@router.message()
-async def start(message: Message):
+@router.message(CommandStart())
+async def start_command(message: Message):
+    logger.info(
+        "Received /start from user_id=%s",
+        message.from_user.id if message.from_user else None,
+    )
     await message.answer("👋 Головне меню:", reply_markup=main_menu())
 
 
-# =========================
-# 👨‍💻 ABOUT
-# =========================
+@router.message()
+async def start(message: Message):
+    logger.info(
+        "Received message from user_id=%s text=%r",
+        message.from_user.id if message.from_user else None,
+        message.text,
+    )
+    await message.answer("👋 Головне меню:", reply_markup=main_menu())
+
 
 ABOUT_TEXT = """👨‍💻 Про мене
 
@@ -42,7 +48,7 @@ ABOUT_TEXT = """👨‍💻 Про мене
 • Instagram Reels
 • Рекламні ролики
 • Слайд-шоу
-• Інтерв’ю
+• Інтерв'ю
 
 🎬 Додатково:
 • підбір музики
@@ -51,10 +57,10 @@ ABOUT_TEXT = """👨‍💻 Про мене
 • обробка звуку, шумоприглушення
 • відео/аудіо ефекти
 • графіка, плашки, інфографіка
-• кейінг, ротоскопінг
+• кейїнг, ротоскопінг
 
 🛠 Обробка відео:
-• clean-up (видалення об'єктів)
+• clean-up, видалення об'єктів
 • трекінг руху
 • заміна тексту у відео
 • приховування логотипів / даних
@@ -73,14 +79,10 @@ async def about(call: CallbackQuery):
         ABOUT_TEXT,
         reply_markup=InlineKeyboardMarkup(inline_keyboard=[
             [InlineKeyboardButton(text="🎬 Приклад робіт", callback_data="portfolio")],
-            [InlineKeyboardButton(text="⬅️ Назад", callback_data="menu")]
-        ])
+            [InlineKeyboardButton(text="⬅️ Назад", callback_data="menu")],
+        ]),
     )
 
-
-# =========================
-# 🎬 PORTFOLIO
-# =========================
 
 @router.callback_query(F.data == "portfolio")
 async def portfolio(call: CallbackQuery):
@@ -94,14 +96,10 @@ async def portfolio(call: CallbackQuery):
             [InlineKeyboardButton(text="📱 Вертикальні", callback_data="vertical")],
             [InlineKeyboardButton(text="🖥 Горизонтальні", callback_data="horizontal")],
             [InlineKeyboardButton(text="🎥 Шоуріл", url="https://www.youtube.com/watch?v=suhJqywZlm8")],
-            [InlineKeyboardButton(text="⬅️ Назад", callback_data="menu")]
-        ])
+            [InlineKeyboardButton(text="⬅️ Назад", callback_data="menu")],
+        ]),
     )
 
-
-# =========================
-# 💰 PRICES
-# =========================
 
 @router.callback_query(F.data == "prices")
 async def prices(call: CallbackQuery):
@@ -109,22 +107,18 @@ async def prices(call: CallbackQuery):
 
     text = """💰 Ціни:
 
-• Shorts (простий) — від 200 грн
+• Shorts, простий монтаж — від 200 грн
 • Горизонтальне відео — від 1$ за хвилину
 """
 
     await call.message.edit_text(
         text,
         reply_markup=InlineKeyboardMarkup(inline_keyboard=[
-            [InlineKeyboardButton(text="💬 Зв’язатися зі мною", url="https://t.me/MN_videomaker")],
-            [InlineKeyboardButton(text="⬅️ Назад", callback_data="menu")]
-        ])
+            [InlineKeyboardButton(text="💬 Зв'язатися зі мною", url="https://t.me/MN_videomaker")],
+            [InlineKeyboardButton(text="⬅️ Назад", callback_data="menu")],
+        ]),
     )
 
-
-# =========================
-# 📩 ORDER
-# =========================
 
 ORDER_TEXT = """📩 Як замовити монтаж:
 
@@ -132,7 +126,7 @@ ORDER_TEXT = """📩 Як замовити монтаж:
 • опиши задачу
 • додай приклади стилю
 
-Після цього я зв’яжусь з тобою 👇
+Після цього я зв'яжуся з тобою 👇
 """
 
 
@@ -144,14 +138,10 @@ async def order(call: CallbackQuery):
         ORDER_TEXT,
         reply_markup=InlineKeyboardMarkup(inline_keyboard=[
             [InlineKeyboardButton(text="💬 Написати мені", url="https://t.me/MN_videomaker")],
-            [InlineKeyboardButton(text="⬅️ Назад", callback_data="menu")]
-        ])
+            [InlineKeyboardButton(text="⬅️ Назад", callback_data="menu")],
+        ]),
     )
 
-
-# =========================
-# 🔙 MENU RETURN
-# =========================
 
 @router.callback_query(F.data == "menu")
 async def back_to_menu(call: CallbackQuery):
@@ -159,5 +149,5 @@ async def back_to_menu(call: CallbackQuery):
 
     await call.message.edit_text(
         "👋 Головне меню:",
-        reply_markup=main_menu()
+        reply_markup=main_menu(),
     )
